@@ -13,17 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
-        run: |
-          git init --object-format=sha256
-          git remote add origin https://github.com/${{ github.repository }}.git
-          git -c protocol.version=2 fetch --depth=1 origin ${{ github.sha }}
-          git checkout FETCH_HEAD
-
-      - name: Show Repository
-        run: |
-          git log -1 --oneline
-          ls -la
+      - uses: actions/checkout@v4
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -32,28 +22,26 @@ jobs:
           java-version: '17'
 
       - name: Find Android Project
+        id: find
         run: |
           GRADLEW=$(find . -name gradlew -type f -not -path "*/.git/*" | head -n 1)
           if [ -z "$GRADLEW" ]; then
-            echo "gradlew nahi mili. Android project repo mein push nahi hai, is liye build skip kiya gaya."
-            echo "SKIP_BUILD=true" >> "$GITHUB_ENV"
-          else
-            PROJECT_DIR=$(dirname "$GRADLEW")
-            echo "Project mila: $PROJECT_DIR"
-            echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+            echo "::error::gradlew nahi mili. Android project repo mein push nahi hai."
+            exit 1
           fi
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          echo "Project mila: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build Debug APK
-        if: env.SKIP_BUILD != 'true'
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
-        if: env.SKIP_BUILD != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: JJK-Cursed-Survival-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
