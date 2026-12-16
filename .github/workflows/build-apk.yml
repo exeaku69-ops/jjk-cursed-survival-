@@ -31,18 +31,29 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Check Android Project
+      - name: Find Android Project
         run: |
-          echo "Checking Android project files"
-          find . -maxdepth 3 -type f | sort
+          GRADLEW=$(find . -name gradlew -type f -not -path "*/.git/*" | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "gradlew nahi mili. Android project repo mein push nahi hai, is liye build skip kiya gaya."
+            echo "SKIP_BUILD=true" >> "$GITHUB_ENV"
+          else
+            PROJECT_DIR=$(dirname "$GRADLEW")
+            echo "Project mila: $PROJECT_DIR"
+            echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          fi
 
       - name: Build Debug APK
+        if: env.SKIP_BUILD != 'true'
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
+        if: env.SKIP_BUILD != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: JJK-Cursed-Survival-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
