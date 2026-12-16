@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JJK Cursed Survival</title><link rel="stylesheet" href="style.css">
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+<div id="hud">
+  <div id="charInfo">Choose your sorcerer</div>
+  <div class="bar"><span>HP</span><div><i id="hpFill"></i></div></div>
+  <div class="bar"><span>CE</span><div><i id="ceFill"></i></div></div>
+  <div id="status">Connecting to server…</div>
+</div>
+<div id="bossBar"><b id="bossName">Sukuna (King of Curses)</b><div class="bossOuter"><i id="bossHpFill"></i></div></div>
+<div id="charSelect"><h1>JJK CURSED SURVIVAL</h1><p>Select your sorcerer</p><div id="charList" class="chars"></div><small>Online co-op • 2 players</small></div>
+<div id="mobileControls">
+  <div id="joystick"><div id="stick"></div></div>
+  <div class="rightControls"><button id="jumpBtn">JUMP</button><button id="attackBtn">CURSED<br>ATTACK</button></div>
+</div>
+<div id="gameOver" style="display:none"><h1 id="endTitle"></h1><p id="endMsg"></p><button onclick="location.reload()">PLAY AGAIN</button></div>
+<script src="game.js"></script>
+</body></html>
