@@ -32,6 +32,7 @@ jobs:
           java-version: '17'
 
       - name: Find Android Project
+        id: find
         run: |
           GRADLEW=$(find . -name gradlew -type f -not -path "*/.git/*" | head -n 1)
           if [ -z "$GRADLEW" ]; then
