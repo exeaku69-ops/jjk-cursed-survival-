@@ -1,4 +1,3 @@
-
 name: Build JJK Cursed Survival APK
 
 on:
@@ -31,7 +30,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Check Android Project
         run: |
           echo "Checking Android project files"
           find . -maxdepth 3 -type f | sort
+
+      - name: Build Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JJK-Cursed-Survival-APK
+          path: app/build/outputs/apk/debug/*.apk
